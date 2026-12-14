@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Eymen AI · NVIDIA Build Yapay Zeka</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --side: #f1f4f9;
+      --soft: #f1f4f9;
+      --accent: #416ce2;
+      --accent-hover: #345bc7;
+      --grad-start: #4779e7;
+      --grad-end: #8b67d2;
+      --ink: #20242c;
+      --muted: #686f7e;
+      --line: #e0e5ed;
+      --bubble: #eaf0ff;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .grad-text {
+      background: linear-gradient(90deg, var(--grad-start), var(--grad-end));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .grad-bg {
+      background: linear-gradient(135deg, var(--grad-start), var(--grad-end));
+    }
+
+    /* Smooth Animations */
+    @keyframes floatStar {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-4px) scale(1.04); }
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes modalPop {
+      from {
+        opacity: 0;
+        transform: scale(0.96) translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .animate-star {
+      animation: floatStar 3.6s ease-in-out infinite;
+    }
+
+    .animate-msg {
+      animation: fadeSlideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .animate-modal {
+      animation: modalPop 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #d5dce6;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #bac4d4;
+    }
+
+    /* Typing dots */
+    .typing-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+      background-color: var(--accent);
+      animation: bounceDot 1.3s infinite ease-in-out both;
+    }
+    .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+    .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+
+    @keyframes bounceDot {
+      0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+      40% { transform: scale(1); opacity: 1; }
+    }
+
+    /* Markdown prose inside AI messages */
+    .ai-prose p {
+      margin: 0 0 0.65rem 0;
+      line-height: 1.65;
+    }
+    .ai-prose p:last-child {
+      margin-bottom: 0;
+    }
+    .ai-prose ul, .ai-prose ol {
+      margin: 0.4rem 0 0.75rem 1.25rem;
+      padding: 0;
+    }
+    .ai-prose ul { list-style-type: disc; }
+    .ai-prose ol { list-style-type: decimal; }
+    .ai-prose li {
+      margin-bottom: 0.3rem;
+      line-height: 1.6;
+    }
+    .ai-prose code.inline-code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85em;
+      background: #eef2f8;
+      color: #2b3445;
+      padding: 0.12rem 0.38rem;
+      border-radius: 6px;
+      border: 1px solid #e0e5ed;
+    }
+    .ai-prose pre {
+      background: #1b202b;
+      color: #edf2f7;
+      border-radius: 12px;
+      padding: 0.85rem 1rem;
+      overflow-x: auto;
+      margin: 0.75rem 0;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      line-height: 1.55;
+      position: relative;
+    }
+  </style>
+</head>
+<body class="overflow-hidden">
+  <div id="app" class="flex h-screen w-full bg-white text-[#20242c]">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebarBackdrop" class="fixed inset-0 z-30 hidden bg-slate-900/25 backdrop-blur-[1px] lg:hidden"></div>
+
+    <!-- Left Sidebar -->
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col justify-between border-r border-[#e0e5ed] bg-[#f1f4f9] px-3.5 py-4 transition-transform duration-200 ease-out lg:static lg:translate-x-0">
+      <div class="flex flex-col min-h-0 flex-1">
+        <!-- Fixed Brand Logo: Eymen AI -->
+        <div class="flex items-center justify-between px-2 pb-4">
+          <div class="flex items-center gap-2.5">
+            <span class="flex h-8 w-8 items-center justify-center rounded-xl grad-bg text-white shadow-sm transition-transform duration-300 hover:scale-105">
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 2L14.6 9.4L22 12L14.6 14.6L12 22L9.4 14.6L2 12L9.4 9.4L12 2Z" />
+              </svg>
+            </span>
+            <span class="text-[17px] font-bold tracking-tight text-[#20242c]">
+              Eymen <span class="text-[#416ce2]">AI</span>
+            </span>
+          </div>
+          <button id="closeSidebarBtn" type="button" class="rounded-lg p-1.5 text-[#686f7e] hover:bg-white/70 lg:hidden" aria-label="Menüyü kapat">
+            <i data-lucide="x" class="h-4 w-4"></i>
+          </button>
+        </div>
+
+        <!-- New Chat Pill Button -->
+        <button id="newChatBtn" type="button" class="mb-5 flex w-full items-center gap-2 rounded-full border border-[#e0e5ed] bg-white px-4 py-2.5 text-sm font-medium text-[#20242c] shadow-xs transition duration-200 hover:-translate-y-0.5 hover:border-[#cdd5e3] hover:bg-[#f8faff] active:scale-[0.98]">
+          <i data-lucide="plus" class="h-4 w-4 text-[#416ce2]"></i>
+          <span>Yeni sohbet</span>
+        </button>
+
+        <!-- Chat History List -->
+        <div class="px-2 pb-2 text-[11px] font-semibold uppercase tracking-wider text-[#686f7e]">
+          Bu sekmedeki sohbetler
+        </div>
+        <div id="chatList" class="flex-1 space-y-1 overflow-y-auto pr-1">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+
+      <!-- Sidebar Footer -->
+      <div class="mt-3 border-t border-[#e0e5ed] pt-3 space-y-1.5">
+        <button id="openPromptsFromSidebar" type="button" class="flex w-full items-center justify-between rounded-xl px-2.5 py-2 text-xs font-medium text-[#20242c] transition hover:bg-white/80">
+          <span class="flex items-center gap-2">
+            <i data-lucide="sparkles" class="h-3.5 w-3.5 text-[#8b67d2]"></i>
+            <span>Prompt Örnekleri</span>
+          </span>
+          <span class="rounded-full bg-white px-2 py-0.5 text-[10px] font-medium text-[#686f7e] border border-[#e0e5ed]">6</span>
+        </button>
+        <div class="flex items-center justify-between px-2.5 pt-1 text-[11px] text-[#686f7e]">
+          <span class="flex items-center gap-1.5">
+            <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
+            Eymen AI · NVIDIA NIM
+          </span>
+          <button id="clearAllBtn" type="button" class="hover:text-[#20242c] transition" title="Tüm sohbetleri temizle">Temizle</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex min-w-0 flex-1 flex-col bg-white">
+      <!-- Topbar -->
+      <header class="flex h-14 shrink-0 items-center justify-between gap-2 border-b border-[#e0e5ed]/70 px-3 sm:px-6">
+        <div class="flex min-w-0 items-center gap-2">
+          <button id="openSidebarBtn" type="button" class="shrink-0 rounded-lg p-1.5 text-[#686f7e] hover:bg-[#f1f4f9] lg:hidden" aria-label="Menüyü aç">
+            <i data-lucide="menu" class="h-5 w-5"></i>
+          </button>
+          <span class="h-2.5 w-2.5 shrink-0 rounded-full bg-[#416ce2] animate-pulse"></span>
+          <span class="truncate whitespace-nowrap text-sm font-semibold text-[#20242c]">Eymen AI</span>
+          <span class="hidden xs:inline-block shrink-0 rounded-full bg-[#f1f4f9] px-2 py-0.5 text-[11px] font-medium text-[#686f7e] border border-[#e0e5ed]">Beta</span>
+        </div>
+
+        <div class="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          <button id="openPromptsBtn" type="button" class="flex items-center gap-1.5 rounded-full border border-[#e0e5ed] bg-white px-2.5 py-1.5 text-xs font-medium text-[#20242c] transition hover:-translate-y-0.5 hover:bg-[#f1f4f9] sm:px-3">
+            <i data-lucide="sparkles" class="h-3.5 w-3.5 text-[#8b67d2]"></i>
+            <span class="hidden sm:inline">Prompt Örnekleri</span>
+            <span class="sm:hidden">Prompt</span>
+          </button>
+
+        </div>
+      </header>
+
+      <!-- Scrollable Chat Viewport -->
+      <div id="chatScrollArea" class="flex-1 overflow-y-auto px-4 sm:px-6">
+        <!-- Welcome Screen (shown when active chat has 0 messages) -->
+        <div id="welcomeScreen" class="mx-auto flex min-h-full max-w-3xl flex-col items-center justify-center py-8 text-center animate-msg">
+          <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#f1f4f9] border border-[#e0e5ed] shadow-xs animate-star">
+            <svg class="h-6 w-6" viewBox="0 0 24 24" fill="url(#starGrad)" aria-hidden="true">
+              <defs>
+                <linearGradient id="starGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#4779e7" />
+                  <stop offset="100%" stop-color="#8b67d2" />
+                </linearGradient>
+              </defs>
+              <path d="M12 2L14.6 9.4L22 12L14.6 14.6L12 22L9.4 14.6L2 12L9.4 9.4L12 2Z" />
+            </svg>
+          </div>
+          <div class="mb-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#686f7e]">
+            EYMEN AI · NVIDIA BUILD
+          </div>
+          <h1 class="mb-3 text-3xl font-bold tracking-tight sm:text-4xl grad-text">
+            Bugün ne keşfedelim?
+          </h1>
+          <p class="mb-6 max-w-md text-sm leading-relaxed text-[#686f7e]">
+            Bir soru sor, kod yazdır veya NVIDIA Build modelleriyle yeni bir proje fikri geliştir.
+          </p>
+
+          <!-- 3 Quick Start Suggestion Pills -->
+          <div class="mb-8 flex flex-wrap items-center justify-center gap-2.5">
+            <button type="button" data-prompt="Kuantum bilgisayarların çalışma mantığını günlük hayattan örneklerle basitçe açıkla." class="prompt-pill rounded-full border border-[#e0e5ed] bg-[#f1f4f9] px-4 py-2 text-xs sm:text-sm font-medium text-[#20242c] transition duration-200 hover:-translate-y-0.5 hover:border-[#416ce2]/40 hover:bg-[#eaf0ff] hover:text-[#416ce2]">
+              Bir konuyu basitçe açıkla
+            </button>
+            <button type="button" data-prompt="NVIDIA Build yapay zekalarını kullanan yaratıcı bir web uygulaması fikri geliştirelim." class="prompt-pill rounded-full border border-[#e0e5ed] bg-[#f1f4f9] px-4 py-2 text-xs sm:text-sm font-medium text-[#20242c] transition duration-200 hover:-translate-y-0.5 hover:border-[#416ce2]/40 hover:bg-[#eaf0ff] hover:text-[#416ce2]">
+              Bir proje fikri geliştirelim
+            </button>
+            <button type="button" data-prompt="Eymen AI web sitem için kısa, akılda kalıcı ve profesyonel bir tanıtım metni yaz." class="prompt-pill rounded-full border border-[#e0e5ed] bg-[#f1f4f9] px-4 py-2 text-xs sm:text-sm font-medium text-[#20242c] transition duration-200 hover:-translate-y-0.5 hover:border-[#416ce2]/40 hover:bg-[#eaf0ff] hover:text-[#416ce2]">
+              Bir metin yazmama yardım et
+            </button>
+          </div>
+
+          <!-- Copyable Prompt Examples Section -->
+          <div class="w-full max-w-2xl text-left">
+            <div class="mb-2.5 flex items-center justify-between px-1">
+              <span class="flex items-center gap-1.5 text-xs font-semibold text-[#20242c]">
+                <i data-lucide="sparkles" class="h-3.5 w-3.5 text-[#416ce2]"></i>
+                Daha Verimli Sonuçlar İçin Prompt Örnekleri
+              </span>
+              <button id="viewAllPromptsBtn" type="button" class="text-xs font-medium text-[#416ce2] hover:underline">Tümünü gör</button>
+            </div>
+            <div id="welcomePromptGrid" class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Messages Container -->
+        <div id="messagesContainer" class="mx-auto hidden max-w-3xl space-y-5 py-6">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+
+      <!-- Bottom Input Area -->
+      <div class="shrink-0 bg-white px-4 pb-4 pt-2 sm:px-6">
+        <div class="mx-auto max-w-3xl">
+          <!-- Notice Banner (shown when CORS or API warning occurs) -->
+          <div id="inlineNotice" class="mb-2 hidden items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2 text-xs text-amber-900">
+            <span id="inlineNoticeText"></span>
+            <button id="dismissNoticeBtn" type="button" class="shrink-0 font-semibold underline hover:no-underline">Kapat</button>
+          </div>
+
+          <form id="chatForm" class="rounded-3xl border border-[#e0e5ed] bg-[#f1f4f9] p-3 transition duration-200 focus-within:border-[#416ce2]/60 focus-within:bg-[#f6f8fc] focus-within:shadow-sm">
+            <textarea
+              id="promptInput"
+              rows="1"
+              placeholder="Eymen AI'a bir şey sor…"
+              class="max-h-40 w-full resize-none bg-transparent px-2 py-1 text-sm text-[#20242c] placeholder-[#686f7e] focus:outline-none"
+            ></textarea>
+
+            <div class="mt-2 flex flex-wrap items-center justify-between gap-2 px-1">
+              <!-- Model Selector Pill -->
+              <div class="flex items-center gap-2">
+                <div class="relative flex items-center">
+                  <span class="pointer-events-none absolute left-2.5 text-xs text-[#416ce2]">✦</span>
+                  <select id="modelSelect" aria-label="NVIDIA Build Modeli Seç" class="appearance-none rounded-full border border-[#e0e5ed] bg-white py-1 pl-7 pr-7 text-xs font-medium text-[#20242c] transition hover:border-[#c8d1e0] focus:border-[#416ce2] focus:outline-none cursor-pointer">
+                    <option value="nvidia/nemotron-3-ultra-550b-a55b">Nemotron 3 Ultra 550B</option>
+                    <option value="nvidia/nemotron-3-super-120b-a12b">Nemotron 3 Super 120B</option>
+                    <option value="meta/llama-3.3-70b-instruct">Llama 3.3 70B Instruct</option>
+                    <option value="deepseek-ai/deepseek-r1">DeepSeek R1</option>
+                    <option value="qwen/qwen2.5-coder-32b-instruct">Qwen 2.5 Coder 32B</option>
+                  </select>
+                  <i data-lucide="chevron-down" class="pointer-events-none absolute right-2.5 h-3 w-3 text-[#686f7e]"></i>
+                </div>
+              </div>
+
+              <!-- Send Button -->
+              <button
+                id="sendBtn"
+                type="submit"
+                disabled
+                aria-label="Mesajı gönder"
+                class="flex h-8 w-8 items-center justify-center rounded-full bg-[#416ce2] text-white transition duration-200 hover:scale-105 hover:bg-[#345bc7] active:scale-95 disabled:scale-100 disabled:cursor-not-allowed disabled:bg-[#b8c6ea]"
+              >
+                <i data-lucide="arrow-up" class="h-4 w-4"></i>
+              </button>
+            </div>
+          </form>
+
+          <p class="mt-2.5 text-center text-[11px] text-[#686f7e]">
+            Mesajlar NVIDIA Build API'ye iletilir. Eymen AI hata yapabilir. Hassas bilgi paylaşma.
+          </p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Copyable Prompt Examples Modal -->
+  <div id="promptsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 p-4 backdrop-blur-[2px]">
+    <div class="animate-modal flex max-h-[88vh] w-full max-w-2xl flex-col rounded-2xl border border-[#e0e5ed] bg-white shadow-xl">
+      <div class="flex items-center justify-between border-b border-[#e0e5ed] px-5 py-4 sm:px-6">
+        <div class="flex items-center gap-2.5">
+          <span class="flex h-9 w-9 items-center justify-center rounded-xl grad-bg text-white">
+            <i data-lucide="sparkles" class="h-4 w-4"></i>
+          </span>
+          <div>
+            <h2 class="text-base font-bold text-[#20242c]">Eymen AI Prompt Örnekleri</h2>
+            <p class="text-xs text-[#686f7e]">NVIDIA modellerinden en yüksek verimi almak için kopyala veya tek tıkla kullan</p>
+          </div>
+        </div>
+        <button id="closePromptsBtn" type="button" class="rounded-lg p-1.5 text-[#686f7e] hover:bg-[#f1f4f9]" aria-label="Prompt penceresini kapat">
+          <i data-lucide="x" class="h-4 w-4"></i>
+        </button>
+      </div>
+
+      <div id="modalPromptList" class="grid grid-cols-1 gap-3 overflow-y-auto p-5 sm:grid-cols-2 sm:p-6">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="pointer-events-none fixed bottom-20 left-1/2 z-50 -translate-x-1/2 translate-y-2 rounded-full bg-[#20242c] px-4 py-2 text-xs font-medium text-white opacity-0 shadow-lg transition-all duration-200"></div>
+
+  <script>
+    (function () {
+      // Supabase Edge Function URL'ini buraya yaz (ornek: https://xyz.supabase.co/functions/v1/chat)
+      const SUPABASE_FUNCTION_URL = '';
+      const STORAGE_KEY = 'eymen_ai_state_v1';
+
+      const PROMPT_EXAMPLES = [
+        {
+          category: 'Kodlama · Qwen / Nemotron',
+          title: 'Temiz Kod & Hata Analizi',
+          prompt: 'Aşağıdaki kod parçasını performans, okunabilirlik ve olası hatalar açısından incele. Sorunları madde madde açıkla ve düzeltilmiş halini paylaş:\n\n[KODU BURAYA YAPIŞTIR]'
+        },
+        {
+          category: 'Derin Akıl Yürütme · DeepSeek R1',
+          title: 'Adım Adım Problem Çözümü',
+          prompt: 'Şu konuyu/problemi adım adım mantık yürüterek analiz et. Önce temel varsayımları listele, ardından artılarını ve eksilerini karşılaştırıp net bir sonuç çıkar: [KONU]'
+        },
+        {
+          category: 'Özetleme · Llama 3.3',
+          title: 'Hızlı & Net Ders/Makale Özeti',
+          prompt: 'Aşağıdaki metni 5 kısa maddede özetle. En kritik 3 kavramı kalın yazıyla vurgula ve sonunda tek cümlelik ana fikri ver:\n\n[METNİ BURAYA YAPIŞTIR]'
+        },
+        {
+          category: 'Web & Tasarım',
+          title: 'Modern UI Bileşeni Üret',
+          prompt: 'Tailwind CSS kullanarak açık temalı (#ffffff zemin, #416ce2 mavi vurgu), mobil uyumlu ve sade bir [BİLEŞEN ADI] HTML kodu yaz. Gereksiz karmaşadan kaçın.'
+        },
+        {
+          category: 'İçerik & Metin',
+          title: 'Etkileyici Tanıtım Metni',
+          prompt: 'Hedef kitlesi [HEDEF KİTLE] olan [ÜRÜN/PROJE] için samimi ama profesyonel tonda, 1 ana başlık, 1 alt başlık ve 3 özellik maddesinden oluşan tanıtım metni yaz.'
+        },
+        {
+          category: 'Öğrenme Koçu',
+          title: 'Sıfırdan Konu Öğrenimi',
+          prompt: '[KONU] konusunu hiç bilmeyen birine anlatır gibi basit benzetmelerle açıkla. Anlatımın sonunda öğrendiklerimi pekiştirecek 3 kısa test sorusu sor.'
+        }
+      ];
+
+      const state = {
+        chats: [],
+        activeChatId: null,
+        isGenerating: false,
+        settings: {
+          model: 'nvidia/nemotron-3-ultra-550b-a55b'
+        }
+      };
+
+      // DOM elements
+      const sidebar = document.getElementById('sidebar');
+      const sidebarBackdrop = document.getElementById('sidebarBackdrop');
+      const openSidebarBtn = document.getElementById('openSidebarBtn');
+      const closeSidebarBtn = document.getElementById('closeSidebarBtn');
+      const newChatBtn = document.getElementById('newChatBtn');
+      const chatList = document.getElementById('chatList');
+      const clearAllBtn = document.getElementById('clearAllBtn');
+      const welcomeScreen = document.getElementById('welcomeScreen');
+      const welcomePromptGrid = document.getElementById('welcomePromptGrid');
+      const messagesContainer = document.getElementById('messagesContainer');
+      const chatScrollArea = document.getElementById('chatScrollArea');
+      const chatForm = document.getElementById('chatForm');
+      const promptInput = document.getElementById('promptInput');
+      const sendBtn = document.getElementById('sendBtn');
+      const modelSelect = document.getElementById('modelSelect');
+      const inlineNotice = document.getElementById('inlineNotice');
+      const inlineNoticeText = document.getElementById('inlineNoticeText');
+      const dismissNoticeBtn = document.getElementById('dismissNoticeBtn');
+
+      // Prompts Modal
+      const promptsModal = document.getElementById('promptsModal');
+      const openPromptsBtn = document.getElementById('openPromptsBtn');
+      const openPromptsFromSidebar = document.getElementById('openPromptsFromSidebar');
+      const viewAllPromptsBtn = document.getElementById('viewAllPromptsBtn');
+      const closePromptsBtn = document.getElementById('closePromptsBtn');
+      const modalPromptList = document.getElementById('modalPromptList');
+
+      const toastEl = document.getElementById('toast');
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.remove('opacity-0', 'translate-y-2');
+        toastEl.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => {
+          toastEl.classList.add('opacity-0', 'translate-y-2');
+          toastEl.classList.remove('opacity-100', 'translate-y-0');
+        }, 2300);
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            chats: state.chats,
+            activeChatId: state.activeChatId,
+            settings: state.settings
+          }));
+        } catch (e) {
+          // Ignore storage restrictions
+        }
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed.chats)) state.chats = parsed.chats;
+            if (parsed.activeChatId) state.activeChatId = parsed.activeChatId;
+            if (parsed.settings) {
+              state.settings = { ...state.settings, ...parsed.settings };
+            }
+          }
+        } catch (e) {
+          // Ignore storage restrictions
+        }
+        if (state.chats.length === 0) {
+          createNewChat(false);
+        } else if (!state.chats.some(c => c.id === state.activeChatId)) {
+          state.activeChatId = state.chats[0].id;
+        }
+      }
+
+      function createNewChat(shouldFocus = true) {
+        const id = 'chat_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+        state.chats.unshift({
+          id,
+          title: 'Yeni sohbet',
+          messages: []
+        });
+        state.activeChatId = id;
+        saveState();
+        renderAll();
+        closeSidebarMobile();
+        if (shouldFocus) promptInput.focus();
+      }
+
+      function getActiveChat() {
+        return state.chats.find(c => c.id === state.activeChatId) || state.chats[0];
+      }
+
+      function openSidebarMobile() {
+        sidebar.classList.remove('-translate-x-full');
+        sidebarBackdrop.classList.remove('hidden');
+      }
+
+      function closeSidebarMobile() {
+        sidebar.classList.add('-translate-x-full');
+        sidebarBackdrop.classList.add('hidden');
+      }
+
+      function escapeHtml(str) {
+        return str
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function formatMarkdown(text) {
+        const codeBlocks = [];
+        let safe = text.replace(/```(\w*)\n([\s\S]*?)```/g, (_, lang, code) => {
+          const idx = codeBlocks.length;
+          codeBlocks.push(`<pre><code>${escapeHtml(code.trimEnd())}</code></pre>`);
+          return `__CODE_BLOCK_${idx}__`;
+        });
+
+        safe = escapeHtml(safe);
+        safe = safe.replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>');
+        safe = safe.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+        safe = safe.replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
+
+        const lines = safe.split('\n');
+        let html = '';
+        let inList = false;
+
+        for (const line of lines) {
+          const trimmed = line.trim();
+          if (trimmed.startsWith('- ') || trimmed.startsWith('* ')) {
+            if (!inList) {
+              html += '<ul>';
+              inList = true;
+            }
+            html += `<li>${trimmed.slice(2)}</li>`;
+          } else {
+            if (inList) {
+              html += '</ul>';
+              inList = false;
+            }
+            if (trimmed.startsWith('__CODE_BLOCK_')) {
+              html += trimmed;
+            } else if (trimmed.length > 0) {
+              html += `<p>${trimmed}</p>`;
+            }
+          }
+        }
+        if (inList) html += '</ul>';
+
+        codeBlocks.forEach((block, idx) => {
+          html = html.replace(`__CODE_BLOCK_${idx}__`, block);
+        });
+        return html;
+      }
+
+      function createPromptCard(item) {
+        const card = document.createElement('div');
+        card.className = 'group flex flex-col justify-between rounded-2xl border border-[#e0e5ed] bg-[#f8faff] p-3.5 transition duration-200 hover:-translate-y-0.5 hover:border-[#416ce2]/40 hover:bg-white hover:shadow-sm';
+
+        const top = document.createElement('div');
+        const badge = document.createElement('div');
+        badge.className = 'mb-1 text-[10px] font-semibold uppercase tracking-wider text-[#416ce2]';
+        badge.textContent = item.category;
+
+        const title = document.createElement('div');
+        title.className = 'mb-1.5 text-xs font-bold text-[#20242c]';
+        title.textContent = item.title;
+
+        const preview = document.createElement('p');
+        preview.className = 'line-clamp-2 text-[11px] leading-relaxed text-[#686f7e]';
+        preview.textContent = item.prompt;
+
+        top.appendChild(badge);
+        top.appendChild(title);
+        top.appendChild(preview);
+
+        const actions = document.createElement('div');
+        actions.className = 'mt-3 flex items-center justify-end gap-1.5';
+
+        const copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.className = 'inline-flex items-center gap-1 rounded-lg border border-[#e0e5ed] bg-white px-2.5 py-1 text-[11px] font-medium text-[#20242c] transition hover:border-[#416ce2]/40 hover:text-[#416ce2]';
+        copyBtn.innerHTML = '<i data-lucide="copy" class="h-3 w-3"></i><span>Kopyala</span>';
+        copyBtn.addEventListener('click', () => copyText(item.prompt));
+
+        const useBtn = document.createElement('button');
+        useBtn.type = 'button';
+        useBtn.className = 'inline-flex items-center gap-1 rounded-lg bg-[#eaf0ff] px-2.5 py-1 text-[11px] font-semibold text-[#416ce2] transition hover:bg-[#416ce2] hover:text-white';
+        useBtn.innerHTML = '<i data-lucide="arrow-up-right" class="h-3 w-3"></i><span>Kullan</span>';
+        useBtn.addEventListener('click', () => {
+          closePromptsModal();
+          promptInput.value = item.prompt;
+          promptInput.style.height = 'auto';
+          promptInput.style.height = Math.min(promptInput.scrollHeight, 160) + 'px';
+          sendBtn.disabled = false;
+          promptInput.focus();
+          showToast('Prompt kutuya eklendi');
+        });
+
+        actions.appendChild(copyBtn);
+        actions.appendChild(useBtn);
+
+        card.appendChild(top);
+        card.appendChild(actions);
+        return card;
+      }
+
+      function renderPromptExamples() {
+        welcomePromptGrid.innerHTML = '';
+        PROMPT_EXAMPLES.slice(0, 4).forEach(item => {
+          welcomePromptGrid.appendChild(createPromptCard(item));
+        });
+
+        modalPromptList.innerHTML = '';
+        PROMPT_EXAMPLES.forEach(item => {
+          modalPromptList.appendChild(createPromptCard(item));
+        });
+      }
+
+      function renderChatList() {
+        chatList.innerHTML = '';
+        state.chats.forEach(chat => {
+          const isActive = chat.id === state.activeChatId;
+          const row = document.createElement('div');
+          row.className = `group flex items-center justify-between rounded-xl px-2.5 py-2 text-xs transition cursor-pointer ${
+            isActive
+              ? 'bg-white font-semibold text-[#20242c] shadow-xs border border-[#e0e5ed]'
+              : 'text-[#686f7e] hover:bg-white/70 hover:text-[#20242c]'
+          }`;
+
+          const titleSpan = document.createElement('span');
+          titleSpan.className = 'truncate pr-2';
+          titleSpan.textContent = chat.title;
+          row.appendChild(titleSpan);
+
+          if (state.chats.length > 1) {
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'opacity-0 group-hover:opacity-100 rounded p-0.5 text-[#686f7e] hover:text-red-500 transition';
+            delBtn.setAttribute('aria-label', 'Sohbeti sil');
+            delBtn.innerHTML = '<i data-lucide="trash-2" class="h-3.5 w-3.5"></i>';
+            delBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              state.chats = state.chats.filter(c => c.id !== chat.id);
+              if (state.activeChatId === chat.id) {
+                state.activeChatId = state.chats[0].id;
+              }
+              saveState();
+              renderAll();
+            });
+            row.appendChild(delBtn);
+          }
+
+          row.addEventListener('click', () => {
+            state.activeChatId = chat.id;
+            saveState();
+            renderAll();
+            closeSidebarMobile();
+          });
+
+          chatList.appendChild(row);
+        });
+      }
+
+      function renderMessages() {
+        const chat = getActiveChat();
+        if (!chat || chat.messages.length === 0) {
+          welcomeScreen.classList.remove('hidden');
+          messagesContainer.classList.add('hidden');
+          messagesContainer.innerHTML = '';
+          return;
+        }
+
+        welcomeScreen.classList.add('hidden');
+        messagesContainer.classList.remove('hidden');
+        messagesContainer.innerHTML = '';
+
+        chat.messages.forEach(msg => {
+          const wrapper = document.createElement('div');
+          if (msg.role === 'user') {
+            wrapper.className = 'flex justify-end animate-msg';
+            const bubble = document.createElement('div');
+            bubble.className = 'max-w-[82%] rounded-2xl rounded-br-sm bg-[#eaf0ff] px-4 py-2.5 text-sm leading-relaxed text-[#20242c]';
+            bubble.textContent = msg.content;
+            wrapper.appendChild(bubble);
+          } else {
+            wrapper.className = 'flex items-start gap-3 animate-msg';
+            const avatar = document.createElement('div');
+            avatar.className = 'mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-xl grad-bg text-white shadow-xs';
+            avatar.innerHTML = `<svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L14.6 9.4L22 12L14.6 14.6L12 22L9.4 14.6L2 12L9.4 9.4L12 2Z"/></svg>`;
+
+            const body = document.createElement('div');
+            body.className = 'min-w-0 flex-1 space-y-1.5';
+
+            if (msg.loading) {
+              body.innerHTML = `
+                <div class="flex items-center gap-1.5 py-2">
+                  <span class="typing-dot"></span>
+                  <span class="typing-dot"></span>
+                  <span class="typing-dot"></span>
+                </div>`;
+            } else {
+              const prose = document.createElement('div');
+              prose.className = 'ai-prose text-sm text-[#20242c]';
+              prose.innerHTML = formatMarkdown(msg.content);
+              body.appendChild(prose);
+
+              const metaRow = document.createElement('div');
+              metaRow.className = 'flex items-center gap-3 pt-1 text-[11px] text-[#686f7e]';
+              metaRow.innerHTML = `<span>${escapeHtml(msg.modelLabel || 'NVIDIA NIM')}</span>`;
+
+              const copyMsgBtn = document.createElement('button');
+              copyMsgBtn.type = 'button';
+              copyMsgBtn.className = 'hover:text-[#416ce2] transition';
+              copyMsgBtn.textContent = 'Kopyala';
+              copyMsgBtn.addEventListener('click', () => copyText(msg.content));
+              metaRow.appendChild(copyMsgBtn);
+
+              body.appendChild(metaRow);
+            }
+
+            wrapper.appendChild(avatar);
+            wrapper.appendChild(body);
+          }
+          messagesContainer.appendChild(wrapper);
+        });
+
+        chatScrollArea.scrollTop = chatScrollArea.scrollHeight;
+      }
+
+      function renderStatus() {
+        modelSelect.value = state.settings.model;
+      }
+
+      function renderAll() {
+        renderStatus();
+        renderChatList();
+        renderMessages();
+        renderPromptExamples();
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast('Panoya kopyalandı')).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('Panoya kopyalandı');
+        } catch (e) {
+          showToast('Kopyalama başarısız');
+        }
+        document.body.removeChild(ta);
+      }
+
+      function buildDemoReply(prompt, modelName) {
+        const lower = prompt.toLowerCase();
+        if (lower.includes('tanıtım') || lower.includes('metin')) {
+          return `**Eymen AI** için modern ve akılda kalıcı tanıtım metni:\n\n- **Başlık:** Saniyeler içinde düşünen, üreten ve hızlandıran yapay zeka.\n- **Alt Metin:** NVIDIA Build altyapısıyla güçlendirilen Eymen AI ile kod yazın, fikir geliştirin ve karmaşık soruları anında çözün.\n\nİstersen sağ üstteki **API Key** bölümünden \`build.nvidia.com\` anahtarını ekleyip gerçek yanıtları hemen almaya başlayabilirsin.`;
+        }
+        if (lower.includes('proje') || lower.includes('fikir')) {
+          return `NVIDIA Build yapay zekalarını kullanan harika 3 proje fikri:\n\n- **Akıllı Kod Asistanı:** \`qwen/qwen2.5-coder-32b-instruct\` modeliyle hata ayıklama ve kod iyileştirme aracı.\n- **Ders & Makale Özetleyici:** Uzun notları \`nvidia/nemotron-3-super-120b-a12b\` ile madde madde özetleyen öğrenci paneli.\n- **Çoklu Model Karşılaştırıcı:** Aynı soruyu Nemotron, Llama 3.3 ve DeepSeek R1 modellerine sorup sonuçları kıyaslayan stüdyo.`;
+        }
+        return `**${modelName}** (Demo Modu) üzerinden yanıtlıyorum:\n\nSorun: *"${prompt}"*\n\n**Eymen AI** arayüzü şu an Demo Modu'nda çalışıyor. Sağ üstteki **API Key** butonuna tıklayıp \`build.nvidia.com\` üzerinden aldığın \`nvapi-...\` anahtarını kaydettiğinde doğrudan NVIDIA Build modelleriyle konuşabilirsin.`;
+      }
+
+      async function handleSendMessage(rawPrompt) {
+        const text = rawPrompt.trim();
+        if (!text || state.isGenerating) return;
+
+        const chat = getActiveChat();
+        if (chat.messages.length === 0) {
+          chat.title = text.length > 32 ? text.slice(0, 32) + '…' : text;
+        }
+
+        chat.messages.push({ role: 'user', content: text });
+        const modelId = state.settings.model;
+        const modelLabel = modelSelect.options[modelSelect.selectedIndex]?.text || modelId;
+
+        chat.messages.push({ role: 'assistant', content: '', loading: true, modelLabel });
+        state.isGenerating = true;
+        promptInput.value = '';
+        promptInput.style.height = 'auto';
+        sendBtn.disabled = true;
+        renderAll();
+
+        try {
+          const payloadMessages = chat.messages
+            .filter(m => !m.loading)
+            .map(m => ({ role: m.role, content: m.content }));
+
+          const endpoint = SUPABASE_FUNCTION_URL || '/api/chat';
+          const res = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              model: modelId,
+              messages: payloadMessages
+            })
+          });
+
+          if (!res.ok) {
+            const errText = await res.text();
+            throw new Error(`HTTP ${res.status}: ${errText.slice(0, 120)}`);
+          }
+
+          const data = await res.json();
+          const content = data?.choices?.[0]?.message?.content || 'Boş yanıt döndü.';
+          chat.messages[chat.messages.length - 1] = {
+            role: 'assistant',
+            content,
+            loading: false,
+            modelLabel
+          };
+        } catch (err) {
+          chat.messages[chat.messages.length - 1] = {
+            role: 'assistant',
+            content: buildDemoReply(text, modelLabel),
+            loading: false,
+            modelLabel: modelLabel + ' · Demo'
+          };
+        } finally {
+          state.isGenerating = false;
+          saveState();
+          renderAll();
+        }
+      }
+
+      // Event Listeners
+      openSidebarBtn.addEventListener('click', openSidebarMobile);
+      closeSidebarBtn.addEventListener('click', closeSidebarMobile);
+      sidebarBackdrop.addEventListener('click', closeSidebarMobile);
+      newChatBtn.addEventListener('click', () => createNewChat(true));
+
+      clearAllBtn.addEventListener('click', () => {
+        state.chats = [];
+        createNewChat(true);
+        showToast('Sohbetler temizlendi');
+      });
+
+      promptInput.addEventListener('input', () => {
+        promptInput.style.height = 'auto';
+        promptInput.style.height = Math.min(promptInput.scrollHeight, 160) + 'px';
+        sendBtn.disabled = promptInput.value.trim().length === 0 || state.isGenerating;
+      });
+
+      promptInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          if (!sendBtn.disabled) handleSendMessage(promptInput.value);
+        }
+      });
+
+      chatForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        handleSendMessage(promptInput.value);
+      });
+
+      document.querySelectorAll('.prompt-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const p = btn.getAttribute('data-prompt') || btn.textContent;
+          handleSendMessage(p);
+        });
+      });
+
+      modelSelect.addEventListener('change', () => {
+        state.settings.model = modelSelect.value;
+        saveState();
+        showToast('Model değiştirildi');
+      });
+
+      dismissNoticeBtn.addEventListener('click', () => {
+        inlineNotice.classList.add('hidden');
+        inlineNotice.classList.remove('flex');
+      });
+
+
+
+      // Prompts Modal controls
+      function openPromptsModal() {
+        promptsModal.classList.remove('hidden');
+        promptsModal.classList.add('flex');
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      function closePromptsModal() {
+        promptsModal.classList.add('hidden');
+        promptsModal.classList.remove('flex');
+      }
+
+      openPromptsBtn.addEventListener('click', openPromptsModal);
+      openPromptsFromSidebar.addEventListener('click', () => {
+        closeSidebarMobile();
+        openPromptsModal();
+      });
+      viewAllPromptsBtn.addEventListener('click', openPromptsModal);
+      closePromptsBtn.addEventListener('click', closePromptsModal);
+      promptsModal.addEventListener('click', (e) => {
+        if (e.target === promptsModal) closePromptsModal();
+      });
+
+      // Init
+      loadState();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
