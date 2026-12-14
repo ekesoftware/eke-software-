@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#090b12"><meta name="description" content="EymenLabs AI — çok sağlayıcılı yapay zekâ sohbet platformu">
+  <title>EymenLabs AI</title><link rel="stylesheet" href="/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand"><div class="brand-mark">E</div><div><b>EymenLabs</b><span>AI WORKSPACE</span></div></div>
+    <button class="new-chat" id="newChat"><span>＋</span> Yeni sohbet</button>
+    <div class="side-label">ÇALIŞMA ALANI</div>
+    <button class="nav-item active"><span>◈</span> Sohbetler</button>
+    <button class="nav-item" id="openSettingsSide"><span>⚙</span> API ve ayarlar</button>
+    <div class="history-head"><span>GEÇMİŞ</span><button id="clearHistory" title="Geçmişi temizle">···</button></div>
+    <div class="history-list" id="historyList"><div class="empty-history">Henüz sohbet yok</div></div>
+    <div class="sidebar-bottom"><div class="profile-dot">E</div><div class="profile-copy"><b>Kişisel çalışma alanı</b><span>Yerel sohbet geçmişi</span></div><button id="themeToggle" class="icon-btn" title="Temayı değiştir">☼</button></div>
+  </aside>
+  <main class="main">
+    <header class="topbar"><button class="mobile-menu icon-btn" id="mobileMenu">☰</button><div class="crumb">Workspace <span>/</span> <b>AI Chat</b></div><div class="top-actions"><span class="secure-pill"><i></i> Yerel anahtar yönetimi</span><button class="settings-top" id="openSettings">⚙ <span>Ayarlar</span></button></div></header>
+    <section class="chat-area" id="chatArea">
+      <div class="welcome" id="welcome">
+        <div class="eyebrow"><span class="spark">✳</span> EY M E N L A B S&nbsp; / &nbsp;AI STUDIO</div>
+        <h1>Fikirlerini <span>gerçeğe</span><br> dönüştür.</h1>
+        <p>Bir model seç, sorunu yaz ve üretmeye başla.</p>
+        <div class="suggestions">
+          <button class="suggestion" data-prompt="Bana modern bir web sitesi için tasarım fikirleri ver."><span>✧</span><b>Tasarım fikri</b><small>Yeni bir proje için ilham al</small></button>
+          <button class="suggestion" data-prompt="JavaScript öğrenmem için başlangıç seviyesinde bir yol haritası hazırla."><span>⌘</span><b>Kodlama desteği</b><small>Kod yaz ve hataları çöz</small></button>
+          <button class="suggestion" data-prompt="Bu hafta için verimli bir çalışma planı oluştur."><span>▦</span><b>Plan oluştur</b><small>İşlerini düzenle</small></button>
+        </div>
+      </div>
+      <div class="messages" id="messages"></div>
+    </section>
+    <footer class="composer-wrap">
+      <div class="composer" id="composer">
+        <textarea id="prompt" rows="1" placeholder="EymenLabs AI'a bir şey sor..." aria-label="Mesaj yaz"></textarea>
+        <div class="composer-bottom"><div class="model-controls"><select id="provider"><option value="auto">✦ Otomatik seçim</option><option value="groq">Groq</option><option value="nvidia">NVIDIA</option></select><span class="control-divider"></span><select id="model"><option value="">Varsayılan model</option></select></div><button class="send-btn" id="sendBtn" title="Gönder">↑</button></div>
+      </div>
+      <div class="disclaimer">EymenLabs AI yanıtları hatalı olabilir. Önemli bilgileri kontrol et.</div>
+    </footer>
+  </main>
+</div>
+<div class="modal-backdrop" id="settingsModal" aria-hidden="true"><section class="settings-modal">
+  <div class="modal-head"><div><div class="modal-kicker">WORKSPACE SETTINGS</div><h2>API ve model ayarları</h2></div><button class="icon-btn" id="closeSettings">✕</button></div>
+  <p class="modal-intro">Kendi API anahtarlarını buraya ekle. Anahtarlar yalnızca bu tarayıcı oturumunda tutulur ve sohbet isteği sırasında sunucuya iletilir.</p>
+  <div class="notice"><b>Güvenlik notu</b><span>Bu kişisel prototipte anahtarlar tarayıcının sessionStorage alanında tutulur. Paylaşılan veya güvenmediğin cihazlarda kullanma. Anahtarları kimseyle paylaşma.</span></div>
+  <label class="field-label" for="groqKey">GROQ API KEY</label><div class="key-field"><input id="groqKey" type="password" placeholder="gsk_••••••••••••••••" autocomplete="off"><button data-reveal="groqKey">Göster</button></div>
+  <label class="field-label" for="groqModel">GROQ MODEL ID</label><input class="full-input" id="groqModel" value="llama-3.3-70b-versatile" spellcheck="false">
+  <div class="field-separator"></div>
+  <label class="field-label" for="nvidiaKey">NVIDIA API KEY</label><div class="key-field"><input id="nvidiaKey" type="password" placeholder="nvapi-••••••••••••••••" autocomplete="off"><button data-reveal="nvidiaKey">Göster</button></div>
+  <label class="field-label" for="nvidiaModel">NVIDIA MODEL ID</label><input class="full-input" id="nvidiaModel" value="meta/llama-3.3-70b-instruct" spellcheck="false">
+  <div class="field-separator"></div>
+  <div class="settings-row"><div><b>Yanıt sıcaklığı</b><span>Yanıtların yaratıcılık seviyesi</span></div><input type="range" id="temperature" min="0" max="1.5" step="0.1" value="0.7"><b id="tempValue">0.7</b></div>
+  <div class="modal-foot"><button class="clear-btn" id="clearKeys">Anahtarları sil</button><button class="save-btn" id="saveSettings">Ayarları kaydet</button></div>
+  <div class="save-status" id="saveStatus" role="status"></div>
+</section></div>
+<script src="/app.js"></script>
+</body></html>
