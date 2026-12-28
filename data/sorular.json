@@ -1,0 +1,142 @@
+{
+  "siteUrl": "https://eke-software.mehmeteymencandar.workers.dev/",
+  "topics": [
+    {
+      "id": "tam-kare",
+      "title": "Tam Kare Sayılar ve Karekök Alma",
+      "hash": "#video-tam-kare",
+      "youtubeId": "",
+      "summary": "0, 1, 4, 9, 16, 25, 36, 49, 64, 81, 100, 121, 144, 169, 196, 225, 256, 289, 324, 361, 400 gibi sayılar tam karedir."
+    },
+    {
+      "id": "koklu",
+      "title": "a√b Yazımı ve Kök İçine Alma",
+      "hash": "#video-koklu",
+      "youtubeId": "",
+      "summary": "√72 = √(36·2) = 6√2. Katsayı kök içine alınırken karesi alınır: a√b = √(a²·b)."
+    },
+    {
+      "id": "carpim-bolum",
+      "title": "Çarpma ve Bölme İşlemleri",
+      "hash": "#video-carpim-bolum",
+      "youtubeId": "",
+      "summary": "√a · √b = √(a·b) ve √a / √b = √(a/b). Katsayılar kendi arasında, kök içleri kendi arasında işleme girer."
+    },
+    {
+      "id": "toplama-cikarma",
+      "title": "Toplama ve Çıkarma İşlemleri",
+      "hash": "#video-toplama-cikarma",
+      "youtubeId": "",
+      "summary": "Yalnızca kök içleri eşit olan ifadeler toplanıp çıkarılır; önce a√b biçimine getir."
+    },
+    {
+      "id": "yaklasik",
+      "title": "Yaklaşık Değer ve LGS Yeni Nesil",
+      "hash": "#video-yaklasik",
+      "youtubeId": "",
+      "summary": "√50 sayısı √49 (7) ile √64 (8) arasındadır; 7'ye çok daha yakındır."
+    }
+  ],
+  "questions": [
+    {
+      "id": 1,
+      "topicId": "tam-kare",
+      "topicTitle": "Tam Kare Sayılar ve Karekök Alma",
+      "hash": "#video-tam-kare",
+      "question": "√144 + √81 işleminin sonucu kaçtır?",
+      "options": ["19", "21", "23", "25"],
+      "answer": 1,
+      "explanation": "√144 = 12 ve √81 = 9 olduğuna göre 12 + 9 = 21."
+    },
+    {
+      "id": 2,
+      "topicId": "tam-kare",
+      "topicTitle": "Tam Kare Sayılar ve Karekök Alma",
+      "hash": "#video-tam-kare",
+      "question": "Aşağıdaki sayılardan hangisi bir tam kare sayı değildir?",
+      "options": ["169", "196", "216", "225"],
+      "answer": 2,
+      "explanation": "13² = 169, 14² = 196, 15² = 225; ancak 216 tam kare değildir."
+    },
+    {
+      "id": 3,
+      "topicId": "koklu",
+      "topicTitle": "a√b Yazımı ve Kök İçine Alma",
+      "hash": "#video-koklu",
+      "question": "√72 ifadesinin a√b biçiminde en sade yazılışı hangisidir?",
+      "options": ["2√18", "3√8", "6√2", "4√3"],
+      "answer": 2,
+      "explanation": "√72 = √(36·2) = 6√2."
+    },
+    {
+      "id": 4,
+      "topicId": "koklu",
+      "topicTitle": "a√b Yazımı ve Kök İçine Alma",
+      "hash": "#video-koklu",
+      "question": "3√5 sayısı kök içine alınırsa aşağıdakilerden hangisine eşit olur?",
+      "options": ["√15", "√45", "√75", "√35"],
+      "answer": 1,
+      "explanation": "3√5 = √(3²·5) = √(9·5) = √45."
+    },
+    {
+      "id": 5,
+      "topicId": "carpim-bolum",
+      "topicTitle": "Çarpma ve Bölme İşlemleri",
+      "hash": "#video-carpim-bolum",
+      "question": "2√3 · 4√5 işleminin sonucu kaçtır?",
+      "options": ["6√8", "8√8", "8√15", "6√15"],
+      "answer": 2,
+      "explanation": "(2·4)·√(3·5) = 8√15."
+    },
+    {
+      "id": 6,
+      "topicId": "carpim-bolum",
+      "topicTitle": "Çarpma ve Bölme İşlemleri",
+      "hash": "#video-carpim-bolum",
+      "question": "√128 / √2 işleminin sonucu kaçtır?",
+      "options": ["6", "8", "12", "16"],
+      "answer": 1,
+      "explanation": "√(128/2) = √64 = 8."
+    },
+    {
+      "id": 7,
+      "topicId": "toplama-cikarma",
+      "topicTitle": "Toplama ve Çıkarma İşlemleri",
+      "hash": "#video-toplama-cikarma",
+      "question": "5√2 + √18 − 2√2 işleminin sonucu kaçtır?",
+      "options": ["4√2", "6√2", "5√2", "8√2"],
+      "answer": 1,
+      "explanation": "√18 = 3√2 olduğundan 5√2 + 3√2 − 2√2 = 6√2."
+    },
+    {
+      "id": 8,
+      "topicId": "toplama-cikarma",
+      "topicTitle": "Toplama ve Çıkarma İşlemleri",
+      "hash": "#video-toplama-cikarma",
+      "question": "√75 − √27 işleminin sonucu kaçtır?",
+      "options": ["2√3", "3√3", "√48", "5√3"],
+      "answer": 0,
+      "explanation": "√75 = 5√3 ve √27 = 3√3 olduğundan 5√3 − 3√3 = 2√3."
+    },
+    {
+      "id": 9,
+      "topicId": "yaklasik",
+      "topicTitle": "Yaklaşık Değer ve LGS Yeni Nesil",
+      "hash": "#video-yaklasik",
+      "question": "√50 sayısı hangi iki ardışık doğal sayı arasındadır?",
+      "options": ["5 ile 6", "6 ile 7", "7 ile 8", "8 ile 9"],
+      "answer": 2,
+      "explanation": "49 < 50 < 64 olduğundan 7 < √50 < 8."
+    },
+    {
+      "id": 10,
+      "topicId": "yaklasik",
+      "topicTitle": "Yaklaşık Değer ve LGS Yeni Nesil",
+      "hash": "#video-yaklasik",
+      "question": "√95 sayısı hangi tam sayıya en yakındır?",
+      "options": ["8", "9", "10", "11"],
+      "answer": 2,
+      "explanation": "81 (9²) < 95 < 100 (10²). 95 sayısı 100'e 5 birim, 81'e 14 birim uzaklıktadır; 10'a daha yakındır."
+    }
+  ]
+}

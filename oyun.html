@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>KÖKLÜ AVCI — Analizli Oyun Motoru</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #111827;
+      --border: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --red: #ef4444;
+      --amber: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 20px 14px 48px;
+    }
+    .app { width: 100%; max-width: 680px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      gap: 10px;
+    }
+    .brand { font-weight: 800; color: var(--accent); font-size: 18px; }
+    .progress { font-size: 13px; color: var(--muted); }
+    .bar {
+      width: 100%;
+      height: 8px;
+      background: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+    .bar > div {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--green));
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+    .topic-tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    h1, h2 { margin: 0 0 12px; }
+    .options { display: grid; gap: 10px; margin-top: 14px; }
+    button.option {
+      text-align: left;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: var(--text);
+      font-size: 16px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    button.option:hover:not(:disabled) { border-color: var(--accent); }
+    button.option.correct { border-color: var(--green); background: rgba(34, 197, 94, 0.18); }
+    button.option.wrong { border-color: var(--red); background: rgba(239, 68, 68, 0.18); }
+    button.option:disabled { cursor: default; }
+    .feedback {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .btn {
+      display: inline-block;
+      margin-top: 16px;
+      padding: 11px 18px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #082f49;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn.green { background: var(--green); color: #052e16; }
+    .result-row {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 12px;
+      background: #0f172a;
+      border: 1px solid var(--border);
+    }
+    .result-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+    .chart-bar {
+      display: flex;
+      width: 100%;
+      height: 16px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: #1e293b;
+    }
+    .seg-good { background: var(--green); }
+    .seg-miss { background: var(--red); }
+    .legend {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="card">
+      <header>
+        <div class="brand">√ KÖKLÜ AVCI</div>
+        <div class="progress" id="progressText">Hazırlanıyor...</div>
+      </header>
+      <div class="bar"><div id="progressBar"></div></div>
+
+      <div id="quizView">
+        <span class="topic-tag" id="topicTag">Konu</span>
+        <h2 id="questionText">Soru yükleniyor...</h2>
+        <div class="options" id="optionsBox"></div>
+        <div class="feedback hidden" id="feedbackBox"></div>
+        <button class="btn hidden" id="nextBtn">Sonraki Soru →</button>
+      </div>
+
+      <div id="resultView" class="hidden">
+        <h2>📊 Konu Bazlı Analiz Raporu</h2>
+        <p id="scoreSummary" style="color: var(--muted); margin-top: 0;"></p>
+        <div id="analysisList"></div>
+        <button class="btn green" id="restartBtn">🔄 Yeniden Oyna</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SITE_URL = "https://eke-software.mehmeteymencandar.workers.dev/";
+
+    const FALLBACK_QUESTIONS = [
+      { id: 1, topicId: "tam-kare", topicTitle: "Tam Kare Sayılar", hash: "#video-tam-kare", question: "√144 + √81 işleminin sonucu kaçtır?", options: ["19", "21", "23", "25"], answer: 1, explanation: "√144 = 12 ve √81 = 9 olduğuna göre 12 + 9 = 21." },
+      { id: 2, topicId: "tam-kare", topicTitle: "Tam Kare Sayılar", hash: "#video-tam-kare", question: "Aşağıdaki sayılardan hangisi bir tam kare sayı değildir?", options: ["169", "196", "216", "225"], answer: 2, explanation: "13² = 169, 14² = 196, 15² = 225; ancak 216 tam kare değildir." },
+      { id: 3, topicId: "koklu", topicTitle: "a√b Yazımı & Kök İçi", hash: "#video-koklu", question: "√72 ifadesinin a√b biçiminde en sade yazılışı hangisidir?", options: ["2√18", "3√8", "6√2", "4√3"], answer: 2, explanation: "√72 = √(36·2) = 6√2." },
+      { id: 4, topicId: "koklu", topicTitle: "a√b Yazımı & Kök İçi", hash: "#video-koklu", question: "3√5 sayısı kök içine alınırsa hangisine eşit olur?", options: ["√15", "√45", "√75", "√35"], answer: 1, explanation: "3√5 = √(3²·5) = √45." },
+      { id: 5, topicId: "carpim-bolum", topicTitle: "Çarpma & Bölme", hash: "#video-carpim-bolum", question: "2√3 · 4√5 işleminin sonucu kaçtır?", options: ["6√8", "8√8", "8√15", "6√15"], answer: 2, explanation: "(2·4)·√(3·5) = 8√15." },
+      { id: 6, topicId: "carpim-bolum", topicTitle: "Çarpma & Bölme", hash: "#video-carpim-bolum", question: "√128 / √2 işleminin sonucu kaçtır?", options: ["6", "8", "12", "16"], answer: 1, explanation: "√(128/2) = √64 = 8." },
+      { id: 7, topicId: "toplama-cikarma", topicTitle: "Toplama & Çıkarma", hash: "#video-toplama-cikarma", question: "5√2 + √18 − 2√2 işleminin sonucu kaçtır?", options: ["4√2", "6√2", "5√2", "8√2"], answer: 1, explanation: "√18 = 3√2 olduğundan 5√2 + 3√2 − 2√2 = 6√2." },
+      { id: 8, topicId: "toplama-cikarma", topicTitle: "Toplama & Çıkarma", hash: "#video-toplama-cikarma", question: "√75 − √27 işleminin sonucu kaçtır?", options: ["2√3", "3√3", "√48", "5√3"], answer: 0, explanation: "5√3 − 3√3 = 2√3." },
+      { id: 9, topicId: "yaklasik", topicTitle: "Yaklaşık Değer", hash: "#video-yaklasik", question: "√50 sayısı hangi iki ardışık doğal sayı arasındadır?", options: ["5 ile 6", "6 ile 7", "7 ile 8", "8 ile 9"], answer: 2, explanation: "49 < 50 < 64 olduğundan 7 < √50 < 8." },
+      { id: 10, topicId: "yaklasik", topicTitle: "Yaklaşık Değer", hash: "#video-yaklasik", question: "√95 sayısı hangi tam sayıya en yakındır?", options: ["8", "9", "10", "11"], answer: 2, explanation: "95, 100'e (10²) daha yakındır." }
+    ];
+
+    let questions = [];
+    let current = 0;
+    let stats = {};
+
+    const progressText = document.getElementById("progressText");
+    const progressBar = document.getElementById("progressBar");
+    const quizView = document.getElementById("quizView");
+    const resultView = document.getElementById("resultView");
+    const topicTag = document.getElementById("topicTag");
+    const questionText = document.getElementById("questionText");
+    const optionsBox = document.getElementById("optionsBox");
+    const feedbackBox = document.getElementById("feedbackBox");
+    const nextBtn = document.getElementById("nextBtn");
+    const scoreSummary = document.getElementById("scoreSummary");
+    const analysisList = document.getElementById("analysisList");
+    const restartBtn = document.getElementById("restartBtn");
+
+    function openExternal(url) {
+      // Capacitor Browser plugin varsa doğrudan dış tarayıcıda aç
+      if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Browser) {
+        window.Capacitor.Plugins.Browser.open({ url });
+        return;
+      }
+      // Fallback: Cordova/WebView veya normal tarayıcı
+      window.open(url, "_blank", "noopener,noreferrer");
+    }
+
+    async function loadQuestions() {
+      try {
+        const res = await fetch("data/sorular.json");
+        if (!res.ok) throw new Error("fetch failed");
+        const data = await res.json();
+        return Array.isArray(data.questions) && data.questions.length ? data.questions : FALLBACK_QUESTIONS;
+      } catch {
+        return FALLBACK_QUESTIONS;
+      }
+    }
+
+    function initGame() {
+      current = 0;
+      stats = {};
+      quizView.classList.remove("hidden");
+      resultView.classList.add("hidden");
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const q = questions[current];
+      progressText.textContent = `Soru ${current + 1} / ${questions.length}`;
+      progressBar.style.width = `${(current / questions.length) * 100}%`;
+      topicTag.textContent = q.topicTitle;
+      questionText.textContent = q.question;
+      optionsBox.innerHTML = "";
+      feedbackBox.classList.add("hidden");
+      nextBtn.classList.add("hidden");
+
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "option";
+        btn.textContent = `${String.fromCharCode(65 + idx)}) ${opt}`;
+        btn.onclick = () => selectOption(idx, btn);
+        optionsBox.appendChild(btn);
+      });
+    }
+
+    function selectOption(idx, clickedBtn) {
+      const q = questions[current];
+      const allBtns = [...optionsBox.querySelectorAll("button.option")];
+      allBtns.forEach((b) => (b.disabled = true));
+
+      if (!stats[q.topicId]) {
+        stats[q.topicId] = { title: q.topicTitle, hash: q.hash, total: 0, correct: 0 };
+      }
+      stats[q.topicId].total += 1;
+
+      const isCorrect = idx === q.answer;
+      if (isCorrect) {
+        stats[q.topicId].correct += 1;
+        clickedBtn.classList.add("correct");
+        feedbackBox.innerHTML = `✅ <strong>Doğru!</strong> ${q.explanation}`;
+      } else {
+        clickedBtn.classList.add("wrong");
+        allBtns[q.answer].classList.add("correct");
+        feedbackBox.innerHTML = `❌ <strong>Yanlış.</strong> ${q.explanation}`;
+      }
+
+      feedbackBox.classList.remove("hidden");
+      nextBtn.textContent = current + 1 < questions.length ? "Sonraki Soru →" : "Analiz Raporunu Gör 📊";
+      nextBtn.classList.remove("hidden");
+    }
+
+    function showResults() {
+      quizView.classList.add("hidden");
+      resultView.classList.remove("hidden");
+      progressText.textContent = "Tamamlandı";
+      progressBar.style.width = "100%";
+
+      const entries = Object.values(stats);
+      const totalQ = entries.reduce((s, e) => s + e.total, 0);
+      const totalC = entries.reduce((s, e) => s + e.correct, 0);
+      const overallPct = totalQ ? Math.round((totalC / totalQ) * 100) : 0;
+
+      scoreSummary.textContent = `Toplam: ${totalC} / ${totalQ} doğru (%${overallPct} başarı). Eksik olduğun konularda "Siteye Git" ile doğrudan ilgili videoya geç.`;
+      analysisList.innerHTML = "";
+
+      entries.forEach((e) => {
+        const mastery = Math.round((e.correct / e.total) * 100);
+        const missing = 100 - mastery;
+
+        const row = document.createElement("div");
+        row.className = "result-row";
+
+        const targetUrl = SITE_URL + e.hash;
+        row.innerHTML = `
+          <div class="result-head">
+            <strong>${e.title}</strong>
+            <span>${e.correct}/${e.total} doğru</span>
+          </div>
+          <div class="chart-bar">
+            <div class="seg-good" style="width:${mastery}%"></div>
+            <div class="seg-miss" style="width:${missing}%"></div>
+          </div>
+          <div class="legend">
+            <span>Anlama: %${mastery}</span>
+            <span>Eksik: %${missing}</span>
+          </div>
+        `;
+
+        if (missing > 0) {
+          const goBtn = document.createElement("button");
+          goBtn.className = "btn";
+          goBtn.style.marginTop = "10px";
+          goBtn.textContent = "Siteye Git (Video Çözüm) ↗";
+          goBtn.onclick = () => openExternal(targetUrl);
+          row.appendChild(goBtn);
+        }
+
+        analysisList.appendChild(row);
+      });
+    }
+
+    nextBtn.onclick = () => {
+      if (current + 1 < questions.length) {
+        current += 1;
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    };
+
+    restartBtn.onclick = initGame;
+
+    (async () => {
+      questions = await loadQuestions();
+      initGame();
+    })();
+  </script>
+</body>
+</html>
