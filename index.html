@@ -3,67 +3,303 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KÖKLÜ AVCI — Konu Anlatımı & Video Merkezi</title>
+  <title>KÖKLÜ AVCI — Konu Anlatımı &amp; Video Merkezi</title>
+  <meta name="description" content="8. Sınıf LGS Köklü İfadeler konu anlatımı, seçilmiş YouTube kanalları ve analizli oyun platformu." />
   <style>
-    :root { --bg: #0b1120; --card: #111827; --text: #f8fafc; --muted: #94a3b8; --accent: #38bdf8; }
-    body { margin: 0; font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
-    header { position: sticky; top: 0; background: rgba(11,17,32,.92); backdrop-filter: blur(8px); border-bottom: 1px solid #1e293b; padding: 14px 20px; }
-    nav { display: flex; flex-wrap: wrap; gap: 10px; max-width: 960px; margin: 0 auto; align-items: center; }
-    nav a { color: var(--text); text-decoration: none; font-size: 14px; padding: 6px 10px; border-radius: 8px; background: #1e293b; }
+    :root {
+      --bg: #0b1120;
+      --card: #111827;
+      --border: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --red: #ef4444;
+      --purple: #a855f7;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(11, 17, 32, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+    }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      max-width: 980px;
+      margin: 0 auto;
+      align-items: center;
+    }
+    .brand {
+      font-weight: 800;
+      color: var(--accent);
+      margin-right: auto;
+      font-size: 16px;
+      letter-spacing: 0.3px;
+    }
+    nav a {
+      color: var(--text);
+      text-decoration: none;
+      font-size: 13px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: #1e293b;
+      transition: background 0.15s ease;
+    }
     nav a:hover { background: #334155; }
-    main { max-width: 960px; margin: 24px auto; padding: 0 16px 48px; }
-    section { background: var(--card); border: 1px solid #1e293b; border-radius: 16px; padding: 20px; margin-bottom: 20px; scroll-margin-top: 76px; }
-    h1 { margin: 0 0 8px; font-size: 28px; }
-    h2 { margin: 0 0 8px; color: var(--accent); }
-    .video-box { margin-top: 12px; padding: 16px; border-radius: 12px; background: #0f172a; border: 1px dashed #334155; color: var(--muted); }
-    .btn { display: inline-block; margin-top: 12px; padding: 10px 14px; border-radius: 10px; background: #22c55e; color: #052e16; font-weight: 700; text-decoration: none; }
+    nav a.play-link {
+      background: var(--green);
+      color: #052e16;
+      font-weight: 700;
+    }
+    main {
+      max-width: 980px;
+      margin: 24px auto;
+      padding: 0 16px 64px;
+    }
+    .hero {
+      background: linear-gradient(135deg, rgba(56,189,248,0.12), rgba(168,85,247,0.12));
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+    h1 { margin: 0 0 8px; font-size: clamp(24px, 4vw, 34px); }
+    .subtitle { margin: 0 0 16px; color: var(--muted); }
+    .btn {
+      display: inline-block;
+      padding: 10px 16px;
+      border-radius: 10px;
+      background: var(--green);
+      color: #052e16;
+      font-weight: 700;
+      text-decoration: none;
+      font-size: 14px;
+    }
+    section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      margin-bottom: 20px;
+      scroll-margin-top: 84px;
+    }
+    section:target {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+    }
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    h2 { margin: 4px 0 8px; color: var(--text); font-size: 20px; }
+    .summary { color: var(--muted); margin: 0 0 14px; }
+    .channel-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .channel-card {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 14px;
+      border-radius: 12px;
+      background: #0f172a;
+      border: 1px solid #263449;
+      text-decoration: none;
+      color: var(--text);
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    .channel-card:hover {
+      border-color: var(--red);
+      transform: translateY(-2px);
+    }
+    .channel-name {
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--text);
+    }
+    .channel-desc {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    .channel-cta {
+      margin-top: auto;
+      font-size: 12px;
+      font-weight: 700;
+      color: #f87171;
+    }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 32px;
+    }
   </style>
 </head>
 <body>
   <header>
     <nav>
-      <strong>√ KÖKLÜ AVCI</strong>
+      <span class="brand">√ KÖKLÜ AVCI</span>
       <a href="#video-tam-kare">Tam Kare</a>
-      <a href="#video-koklu">a√b & Kök İçi</a>
+      <a href="#video-koklu">a√b &amp; Kök İçi</a>
       <a href="#video-carpim-bolum">Çarpma / Bölme</a>
       <a href="#video-toplama-cikarma">Toplama / Çıkarma</a>
       <a href="#video-yaklasik">Yaklaşık Değer</a>
+      <a class="play-link" href="oyun.html">🎮 Oyunu Oyna</a>
     </nav>
   </header>
+
   <main>
-    <h1>8. Sınıf LGS Köklü İfadeler Konu Anlatımı</h1>
-    <p style="color:var(--muted)">APK oyunundaki <strong>Siteye Git</strong> butonları doğrudan aşağıdaki bölümlere açılır.</p>
+    <div class="hero">
+      <h1>8. Sınıf LGS Köklü İfadeler Konu Anlatımı</h1>
+      <p class="subtitle">
+        Oyunda eksik olduğun konuda <strong>Siteye Git</strong> butonuna basınca doğrudan ilgili bölümdeki seçilmiş YouTube kanalları açılır.
+      </p>
+      <a class="btn" href="oyun.html">Web'de Oyunu Başlat</a>
+    </div>
 
     <section id="video-tam-kare">
-      <h2>1. Tam Kare Sayılar & Karekök Alma</h2>
-      <p>0, 1, 4, 9, 16, 25, 36, 49, 64, 81, 100, 121, 144, 169, 196, 225, 256, 289, 324, 361, 400...</p>
-      <div class="video-box">YouTube konu anlatımı / soru çözüm embed alanı (#video-tam-kare)</div>
+      <span class="badge">#video-tam-kare</span>
+      <h2>1. Tam Kare Sayılar ve Karekök Alma</h2>
+      <p class="summary">0, 1, 4, 9, 16, 25, 36, 49, 64, 81, 100, 121, 144, 169, 196, 225, 256, 289, 324, 361, 400 sayıları tam kare sayılardır.</p>
+      <div class="channel-grid">
+        <a class="channel-card" target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/results?search_query=Partik%C3%BCl+Matematik+tam+kare+say%C4%B1lar+8.+s%C4%B1n%C4%B1f">
+          <span class="channel-name">Partikül Matematik</span>
+          <span class="channel-desc">Tam kare sayılar ve LGS kamp akışıyla sıralı anlatım.</span>
+          <span class="channel-cta">YouTube'da İzle →</span>
+        </a>
+        <a class="channel-card" target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/results?search_query=tongu%C3%A7+8.+s%C4%B1n%C4%B1f+tam+kare+say%C4%B1lar+karek%C3%B6k">
+          <span class="channel-name">tonguç 8. Sınıf | LGS</span>
+          <span class="channel-desc">Görsel anlatımla temel kavramlar ve hızlı tekrar.</span>
+          <span class="channel-cta">YouTube'da İzle →</span>
+        </a>
+        <a class="channel-card" target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/results?search_query=%C4%B0MT+Hoca+8.+s%C4%B1n%C4%B1f+tam+kare+say%C4%B1lar">
+          <span class="channel-name">Ortaokul Matematik - İMT Hoca</span>
+          <span class="channel-desc">Adım adım klasik ve anlaşılır konu anlatımı.</span>
+          <span class="channel-cta">YouTube'da İzle →</span>
+        </a>
+      </div>
     </section>
 
     <section id="video-koklu">
-      <h2>2. a√b Yazımı & Kök İçine Alma</h2>
-      <p>√72 = √(36·2) = 6√2. Katsayı kök içine alınırken karesi alınır: a√b = √(a²·b).</p>
-      <div class="video-box">YouTube konu anlatımı / soru çözüm embed alanı (#video-koklu)</div>
+      <span class="badge">#video-koklu</span>
+      <h2>2. a√b Yazımı ve Kök İçine Alma</h2>
+      <p class="summary">√72 = √(36·2) = 6√2. Katsayı kök içine alınırken karesi alınır: a√b = √(a²·b).</p>
+      <div class="channel-grid">
+        <a class="channel-card" target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/results?search_query=%C4%B0layda+matematik+a+k%C3%B6k+b+8.+s%C4%B1n%C4%B1f">
+          <span class="channel-name">İlayda matematik</span>
+          <span class="channel-desc">Ücretsiz ders PDF'leriyle a√b yazımı ve orta-zor sorular.</span>
+          <span class="channel-cta">YouTube'da İzle →</span>
+        </a>
+        <a class="channel-card" target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/results?search_query=Partik%C3%BCl+Matematik+k%C3%B6k+d%C4%B1%C5%9F%C4%B1na+%C3%A7%C4%B1karma+a+k%C3%B6k+b">
+          <span class="channel-name">Partikül Matematik</span>
+          <span class="channel-desc">a√b yazımı ve kök içine alma teknikleri.</span>
+          <span class="channel-cta">YouTube'da İzle →</span>
+        </a>
+        <a class="channel-card" target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/results?search_query=%C4%B0MT+Hoca+karek%C3%B6kl%C3%BC+ifadeler+a+k%C3%B6k+b">
+          <span class="channel-name">Ortaokul Matematik - İMT Hoca</span>
+          <span class="channel-desc">Ayrı bölümler hâlinde düzenli anlatım.</span>
+          <span class="channel-cta">YouTube'da İzle →</span>
+        </a>
+      </div>
     </section>
 
     <section id="video-carpim-bolum">
-      <h2>3. Çarpma & Bölme İşlemleri</h2>
-      <p>√a · √b = √(a·b) ve √a / √b = √(a/b). Katsayılar kendi arasında, kök içleri kendi arasında işleme girer.</p>
-      <div class="video-box">YouTube konu anlatımı / soru çözüm embed alanı (#video-carpim-bolum)</div>
+      <span class="badge">#video-carpim-bolum</span>
+      <h2>3. Çarpma ve Bölme İşlemleri</h2>
+      <p class="summary">√a · √b = √(a·b) ve √a / √b = √(a/b). Katsayılar kendi arasında, kök içleri kendi arasında işleme girer.</p>
+      <div class="channel-grid">
+        <a class="channel-card" target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/results?search_query=Partik%C3%BCl+Matematik+karek%C3%B6kl%C3%BC+ifadelerde+%C3%A7arpma+b%C3%B6lme">
+          <span class="channel-name">Partikül Matematik</span>
+          <span class="channel-desc">Dört işlem ve pratik soru çözümleri.</span>
+          <span class="channel-cta">YouTube'da İzle →</span>
+        </a>
+        <a class="channel-card" target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/results?search_query=H%C4%B1z+Yay%C4%B1nlar%C4%B1+Ortaokul+Ozan+Alper+karek%C3%B6kl%C3%BC+ifadeler">
+          <span class="channel-name">Hız Yayınları Ortaokul (Ozan Alper)</span>
+          <span class="channel-desc">Tüm üniteyi tek seferde toparlama ve hızlı teknikler.</span>
+          <span class="channel-cta">YouTube'da İzle →</span>
+        </a>
+        <a class="channel-card" target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/results?search_query=%C4%B0MT+Hoca+karek%C3%B6kl%C3%BC+ifadelerde+%C3%A7arpma+b%C3%B6lme">
+          <span class="channel-name">Ortaokul Matematik - İMT Hoca</span>
+          <span class="channel-desc">Çarpma ve bölme kurallarının adım adım işlenişi.</span>
+          <span class="channel-cta">YouTube'da İzle →</span>
+        </a>
+      </div>
     </section>
 
     <section id="video-toplama-cikarma">
-      <h2>4. Toplama & Çıkarma İşlemleri</h2>
-      <p>Yalnızca kök içleri eşit olan ifadeler toplanıp çıkarılır; önce a√b biçimine getir.</p>
-      <div class="video-box">YouTube konu anlatımı / soru çözüm embed alanı (#video-toplama-cikarma)</div>
+      <span class="badge">#video-toplama-cikarma</span>
+      <h2>4. Toplama ve Çıkarma İşlemleri</h2>
+      <p class="summary">Yalnızca kök içleri eşit olan ifadeler toplanıp çıkarılır; önce a√b biçimine getir.</p>
+      <div class="channel-grid">
+        <a class="channel-card" target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/results?search_query=LGS+L%C4%B0SE+HOCAM+karek%C3%B6kl%C3%BC+ifadelerde+toplama+%C3%A7%C4%B1karma">
+          <span class="channel-name">LGS &amp; LİSE HOCAM</span>
+          <span class="channel-desc">Temel atma odaklı, yavaş ve pekiştirici anlatım.</span>
+          <span class="channel-cta">YouTube'da İzle →</span>
+        </a>
+        <a class="channel-card" target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/results?search_query=tongu%C3%A7+8.+s%C4%B1n%C4%B1f+karek%C3%B6kl%C3%BC+ifadelerde+toplama+%C3%A7%C4%B1karma">
+          <span class="channel-name">tonguç 8. Sınıf | LGS</span>
+          <span class="channel-desc">Toplama-çıkarma kurallarını sadeleştiren anlatım.</span>
+          <span class="channel-cta">YouTube'da İzle →</span>
+        </a>
+        <a class="channel-card" target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/results?search_query=Partik%C3%BCl+Matematik+karek%C3%B6kl%C3%BC+ifadelerde+toplama+%C3%A7%C4%B1karma">
+          <span class="channel-name">Partikül Matematik</span>
+          <span class="channel-desc">Bol örnekli, akıcı dört işlem anlatımı.</span>
+          <span class="channel-cta">YouTube'da İzle →</span>
+        </a>
+      </div>
     </section>
 
     <section id="video-yaklasik">
-      <h2>5. Yaklaşık Değer & LGS Yeni Nesil</h2>
-      <p>√50 sayısı √49 (7) ile √64 (8) arasındadır; 7'ye çok daha yakındır.</p>
-      <div class="video-box">YouTube konu anlatımı / soru çözüm embed alanı (#video-yaklasik)</div>
-      <a class="btn" href="oyun.html">Web'de Oyunu Dene</a>
+      <span class="badge">#video-yaklasik</span>
+      <h2>5. Yaklaşık Değer ve LGS Yeni Nesil</h2>
+      <p class="summary">√50 sayısı √49 (7) ile √64 (8) arasındadır; 7'ye çok daha yakındır.</p>
+      <div class="channel-grid">
+        <a class="channel-card" target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/results?search_query=Ozge+Hocanin+Sayilari+karek%C3%B6kl%C3%BC+ifadeler+yeni+nesil+LGS">
+          <span class="channel-name">Ozge Hocanin Sayilari</span>
+          <span class="channel-desc">Yeni nesil ve çıkmış soruları parçalayarak çözme.</span>
+          <span class="channel-cta">YouTube'da İzle →</span>
+        </a>
+        <a class="channel-card" target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/results?search_query=Partik%C3%BCl+Matematik+LGS+King+Serisi+karek%C3%B6kl%C3%BC+ifadeler">
+          <span class="channel-name">Partikül Matematik (LGS King Serisi)</span>
+          <span class="channel-desc">Yaklaşık değer ve yeni nesil LGS soru çözümleri.</span>
+          <span class="channel-cta">YouTube'da İzle →</span>
+        </a>
+        <a class="channel-card" target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/results?search_query=H%C4%B1z+Yay%C4%B1nlar%C4%B1+Ortaokul+Ozan+Alper+karek%C3%B6k+yakla%C5%9F%C4%B1k+de%C4%9Fer">
+          <span class="channel-name">Hız Yayınları Ortaokul (Ozan Alper)</span>
+          <span class="channel-desc">Tüm ünite tekrarı ve hızlı çözüm teknikleri.</span>
+          <span class="channel-cta">YouTube'da İzle →</span>
+        </a>
+      </div>
     </section>
+
+    <footer>
+      <p>√ KÖKLÜ AVCI • MIT Lisans • <a href="https://eke-software.mehmeteymencandar.workers.dev/" style="color:var(--accent)">eke-software.mehmeteymencandar.workers.dev</a></p>
+    </footer>
   </main>
 </body>
 </html>
